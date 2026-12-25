@@ -1,0 +1,26 @@
+{
+  "allowed": [
+    "0BSD", "Apache-2.0", "BlueOak-1.0.0", "BSD-2-Clause", "BSD-3-Clause", "BSL-1.0", "CC0-1.0", "CDLA-Permissive-2.0",
+    "CC-BY-4.0", "ISC", "MIT", "MIT-0", "MPL-2.0", "Python-2.0", "Unicode-3.0", "Unlicense", "Zlib"
+  ],
+  "exceptions": [
+    {
+      "package": "khroma",
+      "license": "Unknown",
+      "scope": "prod",
+      "reason": "Its package.json has no license field, but the shipped license file is the MIT License (Fabio Spampinato)."
+    },
+    {
+      "package": "@sentry/cli",
+      "license": "FSL-1.1-MIT",
+      "scope": "dev",
+      "reason": "Build-time upload tool only. Not in the production dependency tree. The Functional Source License turns into MIT two years after each release."
+    },
+    {
+      "package": "@sentry/cli-linux-x64",
+      "license": "FSL-1.1-MIT",
+      "scope": "dev",
+      "reason": "Platform binary of @sentry/cli, build time only."
+    }
+  ]
+}

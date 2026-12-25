@@ -1,0 +1,45 @@
+name: Licenses
+
+# Fails a pull request that adds a dependency under a license the project does not allow:
+# GPL, AGPL, SSPL, or no license at all. The allow list is scripts/license-policy.json for npm and
+# src-tauri/deny.toml for Rust. Keep the two in step.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: licenses-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  npm:
+    name: npm licenses
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/pnpm-setup
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/check-licenses.mjs
+
+  cargo:
+    name: cargo licenses
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable
+        with:
+          toolchain: "1.97.0" # src-tauri/rust-toolchain.toml
+      - name: Install cargo-deny
+        uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
+        with:
+          tool: cargo-deny@0.22.3
+      - run: cargo deny --locked --manifest-path src-tauri/Cargo.toml check licenses
