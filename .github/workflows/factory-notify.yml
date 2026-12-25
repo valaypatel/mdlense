@@ -12,7 +12,7 @@ permissions: {}
 jobs:
   notify:
     if: github.event.label.name == 'needs-input' || github.event.label.name == 'review'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       issues: write
