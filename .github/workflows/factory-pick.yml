@@ -1,7 +1,7 @@
 name: factory-pick
 
 # Picks the next ticket by adding `auto` to one issue. The rules are in
-# scripts/factory_pick.py in valaypatel/ai-software-factory. Off unless the `factory-control` issue has the `autopick` label.
+# `.github/factory/scripts/factory_pick.py`. Off unless the `factory-control` issue has the `autopick` label.
 
 on:
   pull_request:
@@ -41,8 +41,14 @@ jobs:
       # A merge closes its issue a moment after the pull request.
       - if: github.event_name == 'pull_request'
         run: sleep 30
-      # The rules live in valaypatel/ai-software-factory. Pinned to a release tag.
+      # The factory actions are a copy in .github/factory (see its README). The checkout is the
+      # default branch, never the pull request, so a pull request cannot change what runs.
+      - name: Check out the default branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
       - name: Pick the next ticket
-        uses: valaypatel/ai-software-factory/.github/actions/pick@f6f83d9d016018bd669e568d0b8dfd5528c50247 # v0.7.0
+        uses: ./.github/factory/actions/pick
         with:
           daily-cap: ${{ vars.FACTORY_DAILY_CAP }}

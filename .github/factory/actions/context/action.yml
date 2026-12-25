@@ -1,0 +1,35 @@
+name: Factory context
+description: >-
+  Copies the project's README, CLAUDE.md, AGENTS.md, CONTRIBUTING.md and docs/*.md into one issue
+  with the label `factory-context`, so the factory board can read them when it plans a feature.
+  Run it after actions/checkout, on a push to the default branch. It writes no file and no branch.
+  The caller needs `issues: write` and `contents: read`.
+
+inputs:
+  token:
+    description: Token that can create and edit issues.
+    default: ${{ github.token }}
+  path:
+    description: Folder with the checkout.
+    default: "."
+  dry-run:
+    description: Print the issue body and change nothing.
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Write the context issue
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        FACTORY_REPO: ${{ github.repository }}
+        CHECKOUT: ${{ inputs.path }}
+        DRY_RUN: ${{ inputs.dry-run }}
+        SCRIPT: ${{ github.action_path }}/../../scripts/factory_context.py
+      run: |
+        if [ "$DRY_RUN" = "true" ]; then
+          python3 "$SCRIPT" --dry-run "$CHECKOUT"
+        else
+          python3 "$SCRIPT" "$CHECKOUT"
+        fi

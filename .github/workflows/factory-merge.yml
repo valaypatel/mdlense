@@ -1,7 +1,7 @@
 name: factory-merge
 
 # Checks factory pull requests against the merge rules and comments the result. DRY RUN:
-# it merges nothing. The rules are in scripts/factory_gate.py in valaypatel/ai-software-factory,
+# it merges nothing. The rules are in `.github/factory/scripts/factory_gate.py`,
 # and the settings are lines in the `factory-control` issue (`Auto-merge:` and others).
 # To allow merges later, change `dry-run` to false in a pull request you review.
 
@@ -33,9 +33,15 @@ jobs:
       pull-requests: write
       checks: read
     steps:
-      # Pinned to a release tag of the factory repository.
+      # The factory actions are a copy in .github/factory (see its README). The checkout is the
+      # default branch, never the pull request, so a pull request cannot change what runs.
+      - name: Check out the default branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
       - name: Check the rules
-        uses: valaypatel/ai-software-factory/.github/actions/automerge@f6f83d9d016018bd669e568d0b8dfd5528c50247 # v0.7.0
+        uses: ./.github/factory/actions/automerge
         with:
           number: ${{ github.event.pull_request.number || github.event.issue.number || 'all' }}
           dry-run: "true"

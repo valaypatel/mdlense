@@ -3,7 +3,7 @@ name: factory-context
 # Copies README.md, CLAUDE.md, AGENTS.md, CONTRIBUTING.md and docs/*.md into one issue with the label
 # `factory-context`, so the factory board can read them when it plans a feature. The board cannot read
 # file text itself. The issue is edited in place. This writes no file and no branch.
-# The rules are in valaypatel/ai-software-factory (README, "Context for the board's planner").
+# The action is a copy in .github/factory (see its README).
 
 on:
   push:
@@ -26,5 +26,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-      # Pinned to a release tag of the factory repository.
-      - uses: valaypatel/ai-software-factory/.github/actions/context@f6f83d9d016018bd669e568d0b8dfd5528c50247 # v0.7.0
+      # The factory action is a copy in .github/factory (see its README).
+      - uses: ./.github/factory/actions/context

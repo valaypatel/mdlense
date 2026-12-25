@@ -1,0 +1,35 @@
+name: Factory notify
+description: >-
+  Comments on an issue so the owner is notified, for the labels `needs-input` and `review`.
+  Any other label does nothing. The caller needs `issues: write`.
+
+inputs:
+  token:
+    description: Token that can comment on issues.
+    default: ${{ github.token }}
+  issue-number:
+    description: Issue to comment on. Defaults to the issue in the triggering event.
+    default: ""
+  label:
+    description: The label that was added. Defaults to the label in the triggering event.
+    default: ""
+  owner:
+    description: Account to tag. Defaults to the repository owner.
+    default: ""
+  dry-run:
+    description: Print the comment and post nothing.
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Tag the owner
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        FACTORY_REPO: ${{ github.repository }}
+        NUMBER: ${{ inputs.issue-number || github.event.issue.number }}
+        LABEL: ${{ inputs.label || github.event.label.name }}
+        OWNER: ${{ inputs.owner || github.repository_owner }}
+        DRY_RUN: ${{ inputs.dry-run }}
+      run: ${{ github.action_path }}/../../scripts/factory_notify.sh
