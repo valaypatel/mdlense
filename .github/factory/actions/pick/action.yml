@@ -1,0 +1,33 @@
+name: Factory pick
+description: >-
+  Picks the next ticket by adding `auto` to one issue. Off unless the open `factory-control`
+  issue has the `autopick` label. The caller needs `issues: write` and `pull-requests: read`.
+
+inputs:
+  token:
+    description: Token that can comment and label issues.
+    default: ${{ github.token }}
+  daily-cap:
+    description: Most picks in 24 hours when the control issue has no `Daily cap:` line. Empty means 5.
+    default: ""
+  dry-run:
+    description: Say what would be picked and change nothing.
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Pick the next ticket
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        FACTORY_REPO: ${{ github.repository }}
+        FACTORY_DAILY_CAP: ${{ inputs.daily-cap }}
+        DRY_RUN: ${{ inputs.dry-run }}
+        SCRIPT: ${{ github.action_path }}/../../scripts/factory_pick.py
+      run: |
+        if [ "$DRY_RUN" = "true" ]; then
+          python3 "$SCRIPT"
+        else
+          python3 "$SCRIPT" --apply
+        fi

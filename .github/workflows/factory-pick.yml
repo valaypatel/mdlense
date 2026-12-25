@@ -1,0 +1,54 @@
+name: factory-pick
+
+# Picks the next ticket by adding `auto` to one issue. The rules are in
+# `.github/factory/scripts/factory_pick.py`. Off unless the `factory-control` issue has the `autopick` label.
+
+on:
+  pull_request:
+    types: [opened, closed]
+  issues:
+    types: [opened, closed, edited, labeled, unlabeled]
+  # Catches what no event reports, such as the daily cap opening up again.
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+# One pick at a time, so two events cannot both choose a ticket.
+concurrency:
+  group: factory-pick
+
+jobs:
+  pick:
+    if: >-
+      github.event_name == 'pull_request' ||
+      github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch' ||
+      github.event.action == 'closed' ||
+      github.event.action == 'opened' ||
+      (github.event.action == 'edited' &&
+       contains(github.event.issue.labels.*.name, 'factory-control')) ||
+      (github.event.action == 'labeled' && github.event.label.name == 'autopick') ||
+      (github.event.action == 'labeled' && github.event.label.name == 'needs-input') ||
+      (github.event.action == 'unlabeled' && github.event.label.name == 'usage-limit')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      # A merge closes its issue a moment after the pull request.
+      - if: github.event_name == 'pull_request'
+        run: sleep 30
+      # The factory actions are a copy in .github/factory (see its README). The checkout is the
+      # default branch, never the pull request, so a pull request cannot change what runs.
+      - name: Check out the default branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Pick the next ticket
+        uses: ./.github/factory/actions/pick
+        with:
+          daily-cap: ${{ vars.FACTORY_DAILY_CAP }}

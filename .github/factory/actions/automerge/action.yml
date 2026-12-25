@@ -1,0 +1,38 @@
+name: Factory automerge
+description: >-
+  Runs the merge gate on one factory pull request, or on every open one, and merges those that
+  pass when the project's `Auto-merge` setting allows it. With `dry-run` (the default) it only
+  comments what it would do. The caller needs `contents: write`, `pull-requests: write`,
+  `issues: write` and `checks: read`.
+
+inputs:
+  number:
+    description: Pull request number, or "all" for every open auto/issue-N pull request.
+    default: all
+  dry-run:
+    description: "true: comment only, merge nothing. Set to false to allow merges."
+    default: "true"
+  reviewers:
+    description: Extra accounts whose reviewer verdict counts, comma separated.
+    default: ""
+  token:
+    description: Token that can merge pull requests and comment on issues.
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: Check the gate and merge if allowed
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        FACTORY_REPO: ${{ github.repository }}
+        FACTORY_OWNER: ${{ github.repository_owner }}
+        FACTORY_REVIEWERS: ${{ inputs.reviewers }}
+        NUMBER: ${{ inputs.number }}
+        DRY_RUN: ${{ inputs.dry-run }}
+        SCRIPT: ${{ github.action_path }}/../../scripts/factory_gate.py
+      run: |
+        flags="--apply --merge"
+        if [ "$DRY_RUN" != "false" ]; then flags="$flags --dry-run"; fi
+        python3 "$SCRIPT" "$NUMBER" $flags
