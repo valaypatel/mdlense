@@ -35,7 +35,7 @@ jobs:
     steps:
       # Pinned to a release tag of the factory repository.
       - name: Check the rules
-        uses: valaypatel/ai-software-factory/.github/actions/automerge@v0.7.0
+        uses: valaypatel/ai-software-factory/.github/actions/automerge@f6f83d9d016018bd669e568d0b8dfd5528c50247 # v0.7.0
         with:
           number: ${{ github.event.pull_request.number || github.event.issue.number || 'all' }}
           dry-run: "true"

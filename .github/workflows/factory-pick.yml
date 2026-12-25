@@ -43,6 +43,6 @@ jobs:
         run: sleep 30
       # The rules live in valaypatel/ai-software-factory. Pinned to a release tag.
       - name: Pick the next ticket
-        uses: valaypatel/ai-software-factory/.github/actions/pick@v0.7.0
+        uses: valaypatel/ai-software-factory/.github/actions/pick@f6f83d9d016018bd669e568d0b8dfd5528c50247 # v0.7.0
         with:
           daily-cap: ${{ vars.FACTORY_DAILY_CAP }}
