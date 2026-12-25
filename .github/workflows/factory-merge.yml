@@ -1,0 +1,41 @@
+name: factory-merge
+
+# Checks factory pull requests against the merge rules and comments the result. DRY RUN:
+# it merges nothing. The rules are in scripts/factory_gate.py in valaypatel/ai-software-factory,
+# and the settings are lines in the `factory-control` issue (`Auto-merge:` and others).
+# To allow merges later, change `dry-run` to false in a pull request you review.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+  issue_comment:
+    types: [created]
+  # Catches finished checks and anything no event reports.
+  schedule:
+    - cron: "11 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+# One run at a time, so two runs do not post the same comment.
+concurrency:
+  group: factory-merge
+
+jobs:
+  gate:
+    # issue_comment also fires for plain issues: only a pull request comment is of interest.
+    if: >-
+      github.event_name != 'issue_comment' || github.event.issue.pull_request
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      checks: read
+    steps:
+      # Pinned to a release tag of the factory repository.
+      - name: Check the rules
+        uses: valaypatel/ai-software-factory/.github/actions/automerge@v0.7.0
+        with:
+          number: ${{ github.event.pull_request.number || github.event.issue.number || 'all' }}
+          dry-run: "true"

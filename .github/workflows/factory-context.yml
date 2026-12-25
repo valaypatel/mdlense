@@ -1,0 +1,30 @@
+name: factory-context
+
+# Copies README.md, CLAUDE.md, AGENTS.md, CONTRIBUTING.md and docs/*.md into one issue with the label
+# `factory-context`, so the factory board can read them when it plans a feature. The board cannot read
+# file text itself. The issue is edited in place. This writes no file and no branch.
+# The rules are in valaypatel/ai-software-factory (README, "Context for the board's planner").
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - README.md
+      - CLAUDE.md
+      - AGENTS.md
+      - CONTRIBUTING.md
+      - docs/*.md
+      - .github/workflows/factory-context.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  context:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Pinned to a release tag of the factory repository.
+      - uses: valaypatel/ai-software-factory/.github/actions/context@v0.7.0

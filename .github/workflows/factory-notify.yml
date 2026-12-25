@@ -1,0 +1,22 @@
+name: factory-notify
+
+# The factory posts under the owner's account, and GitHub sends no notification for your
+# own activity. This comments as github-actions[bot] so the owner gets one.
+
+on:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+jobs:
+  notify:
+    if: github.event.label.name == 'needs-input' || github.event.label.name == 'review'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      # The comment text lives in valaypatel/ai-software-factory. Pinned to a release tag.
+      - name: Tag the owner
+        uses: valaypatel/ai-software-factory/.github/actions/notify@v0.7.0
